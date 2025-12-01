@@ -1,30 +1,99 @@
 <script setup>
-import { ref } from "vue"
+import { ref, computed } from "vue"
 import { useRouter } from "vue-router"
 
 const router = useRouter()
 
 const drawer = ref(false)
 const username = ref("HikalomOma")
+const searchQuery = ref("")
+const selectedCategory = ref("all")
+const sortBy = ref("name")
+const favorites = ref(new Set())
+const showGameDetails = ref(false)
+const selectedGame = ref(null)
 
 const games = [
-  { id: 1, title: "cyber - ninja", image: "https://via.placeholder.com/300x200/1a1a2e/C752F3?text=Cyber+Ninja" },
-  { id: 2, title: "oblivion", image: "https://via.placeholder.com/300x200/1a1a2e/30F2F2?text=Oblivion" },
-  { id: 3, title: "drive in the dark", image: "https://via.placeholder.com/300x200/1a1a2e/C752F3?text=Drive+in+the+Dark" },
-  { id: 4, title: "battle arena", image: "https://via.placeholder.com/300x200/1a1a2e/30F2F2?text=Battle+Arena" },
-  { id: 5, title: "tetris", image: "https://via.placeholder.com/300x200/1a1a2e/C752F3?text=Tetris" },
+  { id: 1, title: "cyber - ninja", image: "https://i.pinimg.com/1200x/56/70/fe/5670fe04f9d28d7bb0a6654228c8f971.jpg", category: "action", rating: 4.8, players: 1250, description: "Stealth action game in a cyberpunk world" },
+  { id: 2, title: "oblivion", image: "https://r2.starryai.com/results/574168084/2eb2fa6a-4c00-4b58-a880-506726153b3d.webp", category: "rpg", rating: 4.9, players: 2100, description: "Epic RPG adventure in a futuristic realm" },
+  { id: 3, title: "drive in the dark", image: "https://static-cdn.jtvnw.net/cf_vods/d2nvs31859zcd8/b7c0e3e57dbd93a7029c_lohrandorda_39871875596_9683662344/thumb/custom-240ab841-bc8d-4216-9755-95e087ee11ed-320x180.jpeg", category: "racing", rating: 4.7, players: 890, description: "High-speed racing through neon-lit streets" },
+  { id: 4, title: "battle arena", image: "https://imgcdn.stablediffusionweb.com/2024/10/18/7705f2a0-3e08-4ae5-bcac-ed5f9a274bb9.jpg", category: "action", rating: 4.6, players: 3200, description: "Intense mech battles in cyberpunk arenas" },
+  { id: 5, title: "tetris", image: "https://i.pinimg.com/1200x/e4/e9/da/e4e9da58c977b319999452d0f5e46757.jpg", category: "puzzle", rating: 4.9, players: 5600, description: "Classic puzzle game with neon aesthetics" },
 ]
+
+const categories = [
+  { value: "all", label: "All Games" },
+  { value: "action", label: "Action" },
+  { value: "rpg", label: "RPG" },
+  { value: "racing", label: "Racing" },
+  { value: "puzzle", label: "Puzzle" },
+]
+
+const sortOptions = [
+  { value: "name", label: "Name (A-Z)" },
+  { value: "name-desc", label: "Name (Z-A)" },
+  { value: "rating", label: "Rating" },
+  { value: "players", label: "Players" },
+]
+
+const filteredGames = computed(() => {
+  let result = games.filter(game => {
+    const matchesSearch = game.title.toLowerCase().includes(searchQuery.value.toLowerCase())
+    const matchesCategory = selectedCategory.value === "all" || game.category === selectedCategory.value
+    return matchesSearch && matchesCategory
+  })
+
+  // Ordenamiento
+  result = [...result].sort((a, b) => {
+    switch(sortBy.value) {
+      case "name":
+        return a.title.localeCompare(b.title)
+      case "name-desc":
+        return b.title.localeCompare(a.title)
+      case "rating":
+        return b.rating - a.rating
+      case "players":
+        return b.players - a.players
+      default:
+        return 0
+    }
+  })
+
+  return result
+})
+
+const favoriteGames = computed(() => {
+  return games.filter(game => favorites.value.has(game.id))
+})
+
+function toggleFavorite(gameId) {
+  if (favorites.value.has(gameId)) {
+    favorites.value.delete(gameId)
+  } else {
+    favorites.value.add(gameId)
+  }
+}
+
+function openGameDetails(game) {
+  selectedGame.value = game
+  showGameDetails.value = true
+}
+
+function closeGameDetails() {
+  showGameDetails.value = false
+  selectedGame.value = null
+}
 
 function goToProfile() {
   router.push("/profile")
 }
 
 function goToStore() {
-  // TODO: Implementar store
+  router.push("/store")
 }
 
 function goToTerms() {
-  // TODO: Implementar terms
+  router.push("/terms")
 }
 </script>
 
@@ -74,30 +143,124 @@ function goToTerms() {
       <div class="games-title-box-wrapper">
         <div class="games-title-box">
           <h1 class="games-title">GAMES</h1>
+          <div class="games-count">{{ filteredGames.length }} games</div>
         </div>
+      </div>
+
+      <!-- Search and Filters -->
+      <div class="filters-section">
+        <div class="search-box">
+          <v-icon color="#30F2F2" class="search-icon">mdi-magnify</v-icon>
+          <input 
+            v-model="searchQuery" 
+            type="text" 
+            placeholder="Search games..." 
+            class="search-input"
+          />
+        </div>
+        
+        <div class="filters-row">
+          <select v-model="selectedCategory" class="filter-select">
+            <option v-for="cat in categories" :key="cat.value" :value="cat.value">
+              {{ cat.label }}
+            </option>
+          </select>
+          
+          <select v-model="sortBy" class="filter-select">
+            <option v-for="option in sortOptions" :key="option.value" :value="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Favorites Section -->
+      <div v-if="favoriteGames.length > 0" class="favorites-section">
+        <h3 class="section-title">
+          <v-icon color="#C752F3" size="20">mdi-heart</v-icon>
+          Favorites ({{ favoriteGames.length }})
+        </h3>
       </div>
 
       <!-- Games Grid -->
       <v-row class="games-grid">
         <v-col
-          v-for="game in games"
+          v-for="game in filteredGames"
           :key="game.id"
           cols="12"
           sm="6"
           md="4"
           lg="3"
         >
-          <v-card class="game-card" elevation="0">
-            <div class="game-image-container">
+          <v-card class="game-card" elevation="0" @click="openGameDetails(game)">
+            <div class="game-image-container" :class="{ 'robot-face': game.id === 1 || game.id === 4 }">
               <img :src="game.image" :alt="game.title" class="game-image" />
               <div class="game-overlay">
+                <div class="game-stats">
+                  <span class="stat-item">
+                    <v-icon size="14" color="#FFD700">mdi-star</v-icon>
+                    {{ game.rating }}
+                  </span>
+                  <span class="stat-item">
+                    <v-icon size="14" color="#30F2F2">mdi-account-group</v-icon>
+                    {{ game.players.toLocaleString() }}
+                  </span>
+                </div>
               </div>
+              <button 
+                class="favorite-btn" 
+                @click.stop="toggleFavorite(game.id)"
+                :class="{ active: favorites.has(game.id) }"
+              >
+                <v-icon :color="favorites.has(game.id) ? '#C752F3' : 'white'" size="20">
+                  {{ favorites.has(game.id) ? 'mdi-heart' : 'mdi-heart-outline' }}
+                </v-icon>
+              </button>
             </div>
             <v-card-title class="game-title">{{ game.title }}</v-card-title>
           </v-card>
         </v-col>
       </v-row>
+
+      <!-- No Results -->
+      <div v-if="filteredGames.length === 0" class="no-results">
+        <v-icon color="#C752F3" size="48">mdi-gamepad-variant-outline</v-icon>
+        <p>No games found</p>
+      </div>
     </v-container>
+
+    <!-- Game Details Modal -->
+    <v-dialog v-model="showGameDetails" max-width="600" class="game-dialog">
+      <v-card class="game-details-card" v-if="selectedGame">
+        <div class="details-header">
+          <img :src="selectedGame.image" :alt="selectedGame.title" class="details-image" />
+          <button class="close-btn" @click="closeGameDetails">
+            <v-icon color="white">mdi-close</v-icon>
+          </button>
+        </div>
+        <v-card-text class="details-content">
+          <h2 class="details-title">{{ selectedGame.title }}</h2>
+          <p class="details-description">{{ selectedGame.description }}</p>
+          <div class="details-stats">
+            <div class="stat-box">
+              <v-icon color="#FFD700">mdi-star</v-icon>
+              <span>Rating: {{ selectedGame.rating }}</span>
+            </div>
+            <div class="stat-box">
+              <v-icon color="#30F2F2">mdi-account-group</v-icon>
+              <span>{{ selectedGame.players.toLocaleString() }} players</span>
+            </div>
+            <div class="stat-box">
+              <v-icon color="#C752F3">mdi-tag</v-icon>
+              <span>{{ selectedGame.category }}</span>
+            </div>
+          </div>
+          <v-btn class="play-btn" block size="large" @click="closeGameDetails">
+            Play Now
+          </v-btn>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
 
     <!-- Separator Line Bottom -->
     <div class="separator-line-bottom"></div>
@@ -149,6 +312,7 @@ function goToTerms() {
 .menu-icon {
   color: #30F2F2 !important;
 }
+
 
 /* 🎯 Sidebar */
 .sidebar {
@@ -244,6 +408,283 @@ function goToTerms() {
   margin: 0;
 }
 
+.games-count {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+  margin-top: 8px;
+  font-weight: 400;
+}
+
+/* 🔍 Search and Filters */
+.filters-section {
+  margin-bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.search-icon {
+  position: absolute;
+  left: 16px;
+  z-index: 1;
+}
+
+.search-input {
+  width: 100%;
+  padding: 12px 16px 12px 48px;
+  background: rgba(7, 15, 38, 0.6);
+  border: 2px solid rgba(48, 242, 242, 0.3);
+  border-radius: 25px;
+  color: #30F2F2;
+  font-size: 0.95rem;
+  transition: all 0.3s;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #30F2F2;
+  box-shadow: 0 0 15px rgba(48, 242, 242, 0.4);
+  background: rgba(7, 15, 38, 0.8);
+}
+
+.search-input::placeholder {
+  color: rgba(48, 242, 242, 0.5);
+}
+
+.filters-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.filter-select {
+  padding: 10px 20px;
+  background: rgba(199, 82, 243, 0.2);
+  border: 2px solid rgba(199, 82, 243, 0.4);
+  border-radius: 20px;
+  color: white;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.filter-select:hover {
+  background: rgba(199, 82, 243, 0.3);
+  border-color: #C752F3;
+  box-shadow: 0 0 12px rgba(199, 82, 243, 0.4);
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: #C752F3;
+  box-shadow: 0 0 15px rgba(199, 82, 243, 0.5);
+}
+
+/* ⭐ Favorites Section */
+.favorites-section {
+  margin-bottom: 20px;
+}
+
+.section-title {
+  color: white;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* 🎮 Game Card Enhancements */
+.game-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, transparent 40%, rgba(7, 15, 38, 0.8));
+  opacity: 0;
+  transition: opacity 0.3s;
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+  z-index: 2;
+}
+
+.game-stats {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 4px 8px;
+  border-radius: 12px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+.favorite-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  border: 2px solid rgba(199, 82, 243, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  z-index: 3;
+  backdrop-filter: blur(4px);
+}
+
+.favorite-btn:hover {
+  background: rgba(199, 82, 243, 0.3);
+  border-color: #C752F3;
+  transform: scale(1.1);
+  box-shadow: 0 0 15px rgba(199, 82, 243, 0.6);
+}
+
+.favorite-btn.active {
+  background: rgba(199, 82, 243, 0.4);
+  border-color: #C752F3;
+  box-shadow: 0 0 15px rgba(199, 82, 243, 0.8);
+}
+
+/* 📭 No Results */
+.no-results {
+  text-align: center;
+  padding: 60px 20px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.no-results p {
+  margin-top: 16px;
+  font-size: 1.1rem;
+}
+
+/* 🎯 Game Details Modal */
+.game-dialog :deep(.v-overlay__content) {
+  background: transparent;
+}
+
+.game-details-card {
+  background: rgba(7, 15, 38, 0.95) !important;
+  border: 2px solid #C752F3;
+  border-radius: 20px;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.details-header {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  overflow: hidden;
+}
+
+.details-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid rgba(199, 82, 243, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  backdrop-filter: blur(4px);
+}
+
+.close-btn:hover {
+  background: rgba(199, 82, 243, 0.3);
+  border-color: #C752F3;
+  transform: rotate(90deg);
+}
+
+.details-content {
+  padding: 24px !important;
+  background: rgba(7, 15, 38, 0.9);
+}
+
+.details-title {
+  color: white;
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin-bottom: 12px;
+  text-transform: capitalize;
+}
+
+.details-description {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.details-stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.stat-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(199, 82, 243, 0.2);
+  border: 1px solid rgba(199, 82, 243, 0.4);
+  padding: 10px 16px;
+  border-radius: 12px;
+  color: white;
+  font-size: 0.9rem;
+  flex: 1;
+  min-width: 120px;
+}
+
+.play-btn {
+  background: linear-gradient(90deg, #C752F3, #30F2F2) !important;
+  color: white !important;
+  font-weight: bold;
+  letter-spacing: 1px;
+  box-shadow: 0 0 20px rgba(199, 82, 243, 0.6);
+  transition: all 0.3s;
+}
+
+.play-btn:hover {
+  box-shadow: 0 0 30px rgba(199, 82, 243, 0.8);
+  transform: scale(1.02);
+}
+
 /* 🎴 Games Grid */
 .games-grid {
   margin-top: 20px;
@@ -281,11 +722,26 @@ function goToTerms() {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   transition: transform 0.3s;
+}
+
+/* Ajuste para mostrar las caras de los robots */
+.game-image-container.robot-face .game-image {
+  object-position: center 20%;
+}
+
+.game-image-container.robot-face {
+  overflow: visible;
 }
 
 .game-card:hover .game-image {
   transform: scale(1.1);
+}
+
+.game-card:hover .robot-face .game-image {
+  transform: scale(1.15);
+  object-position: center 15%;
 }
 
 .game-overlay {

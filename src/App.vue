@@ -8,8 +8,11 @@ import Sidebar from './layout/Sidebar.vue'
 const route = useRoute()
 const sidebarOpen = ref(false)
 
-// Ocultar navbar y sidebar en login
-const showLayout = computed(() => route.path !== '/login')
+// Ocultar navbar y sidebar en páginas de autenticación
+const showLayout = computed(() => {
+  const authPages = ['/login', '/register', '/forgot-password']
+  return !authPages.includes(route.path)
+})
 </script>
 
 <template>
@@ -25,7 +28,7 @@ const showLayout = computed(() => route.path !== '/login')
       v-model="sidebarOpen"
     />
 
-    <v-main>
+    <v-main :style="{ padding: 0 }">
       <router-view />
     </v-main>
 

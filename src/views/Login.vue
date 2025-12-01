@@ -15,10 +15,10 @@ function login() {
 <template>
   <div class="login-bg">
     <v-container class="fill-height d-flex justify-center align-center flex-column">
-      <img src="/logo.png" alt="Logo" class="logo mb-4" />
+      <img src="/logo2.png" alt="Logo" class="logo mb-2" />
+      <h2 class="text-h4 text-center mb-2 title">ThunderGames</h2>
+      <p class="welcome-text mb-6">BIENVENIDO</p>
       <v-card class="login-card pa-6" elevation="12">
-        <h2 class="text-h5 text-center mb-6 title">ThunderGames</h2>
-
         <v-text-field
           v-model="email"
           label="Correo electrónico"
@@ -39,6 +39,13 @@ function login() {
           Entrar
         </v-btn>
       </v-card>
+      
+      <!-- Links debajo del card -->
+      <div class="bottom-links mt-4">
+        <router-link to="/register" class="link-text">Registrarse</router-link>
+        <span class="separator">|</span>
+        <router-link to="/forgot-password" class="link-text">Olvidé mi contraseña</router-link>
+      </div>
     </v-container>
   </div>
 </template>
@@ -52,12 +59,12 @@ function login() {
   display: flex;
 }
 
-/* 🖼️ Logo */
+/* 🖼️ Logo con efecto neon sutil */
 .logo {
   max-width: 200px;
   height: auto;
-  filter: drop-shadow(0 0 15px #C752F3);
-  margin-bottom: 20px;
+  filter: drop-shadow(0 0 8px #C752F3);
+  margin-bottom: 10px;
 }
 
 /* 💜 Card con borde y glow */
@@ -75,7 +82,22 @@ function login() {
 .title {
   color: #C752F3;
   font-weight: bold;
-  text-shadow: 0 0 12px #C752F3;
+  text-shadow: 
+    0 0 10px #C752F3,
+    0 0 20px #C752F3,
+    0 0 30px #C752F3;
+  letter-spacing: 2px;
+}
+
+/* 👋 Welcome Text */
+.welcome-text {
+  color: white;
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.9;
 }
 
 /* ✨ Inputs neon al enfocar */
@@ -110,6 +132,43 @@ function login() {
 .neon-btn:hover {
   box-shadow: 0 0 22px #C752F3;
   transform: scale(1.03);
+}
+
+/* 🔗 Bottom Links */
+.bottom-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: white;
+}
+
+.link-text {
+  color: white;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.link-text:hover {
+  color: #30F2F2;
+  text-shadow: 0 0 8px #30F2F2;
+}
+
+a.link-text {
+  color: white;
+  text-decoration: none;
+}
+
+a.link-text:hover {
+  color: #30F2F2;
+  text-shadow: 0 0 8px #30F2F2;
+}
+
+.separator {
+  color: white;
+  opacity: 0.6;
 }
 
 </style>

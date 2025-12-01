@@ -7,9 +7,10 @@
   >
     <v-list>
       <v-list-item to="/games" title="Juegos" prepend-icon="mdi-gamepad-variant" />
-      <v-list-item to="/profile" title="Perfil" prepend-icon="mdi-account" />
+      <v-list-item to="/store" title="Tienda" prepend-icon="mdi-store" />
+      <v-list-item to="/terms" title="Términos" prepend-icon="mdi-file-document" />
       <v-divider class="my-4" />
-      <v-list-item to="/login" title="Cerrar sesión" prepend-icon="mdi-logout" />
+      <!-- Logout removed from sidebar to avoid duplication with profile actions -->
     </v-list>
   </v-navigation-drawer>
 </template>

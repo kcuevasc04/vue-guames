@@ -48,7 +48,7 @@ function confirmChanges() {
         <div class="profile-picture-container">
           <div class="profile-picture">
             <img 
-              src="https://via.placeholder.com/200/1a1a2e/C752F3?text=Profile" 
+              src="https://imgcdn.stablediffusionweb.com/2024/11/20/96c35388-5804-49af-a744-b0b4d84c6533.jpg" 
               alt="Profile" 
               class="profile-img"
             />
@@ -108,221 +108,278 @@ function confirmChanges() {
 
       <!-- Decorative Dog -->
       <div class="dog-container">
-        <div class="dog-emoji">🐕</div>
-        <div class="dog-goggles">🥽</div>
+        <img src="/mascota.png" alt="mascota" class="dog-img" />
       </div>
     </v-container>
   </div>
 </template>
 
 <style scoped>
-/* 🎮 Fondo gamer con tus colores */
+/* 🎮 Fondo similar al diseño: morado profundo con viñeta */
 .profile-bg {
   min-height: 100vh;
   background: linear-gradient(145deg, #070F26, #261E59);
-  padding-bottom: 40px;
+  padding-bottom: 100px;
 }
 
 /* 📱 Header */
 .header-bar {
   background: rgba(7, 15, 38, 0.9) !important;
+  border-bottom: 1px solid rgba(48, 242, 242, 0.3);
   backdrop-filter: blur(6px);
+  padding: 0 20px;
 }
 
 .back-btn {
   margin-left: 8px;
 }
 
-/* 🎮 Container */
+
+/* 🎛 Contenedor central estilo móvil */
 .profile-container {
-  max-width: 1200px;
-  padding-top: 30px;
+  width: 360px;
+  max-width: 92vw;
+  padding-top: 22px;
 }
 
-/* 👤 Profile Section */
+/* 👤 Sección principal apilada en diseño vertical similar a la imagen */
 .profile-section {
   display: flex;
-  gap: 30px;
-  margin-bottom: 50px;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 26px;
 }
 
 .profile-picture-container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
+  flex: 0 0 auto;
 }
 
+/* Anillo degradado y sombra neon alrededor de la foto */
 .profile-picture {
-  width: 180px;
-  height: 180px;
+  width: 170px;
+  height: 170px;
   border-radius: 50%;
-  border: 3px solid #30F2F2;
-  box-shadow: 0 0 20px #30F2F2AA;
-  overflow: hidden;
-  background: rgba(7, 15, 38, 0.8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  overflow: visible;
+  display: inline-block;
+  will-change: transform;
 }
 
-.profile-img {
+.profile-picture::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: conic-gradient(from 180deg at 50% 50%, #C752F3, #7a3bf8, #30F2F2, #C752F3);
+  filter: blur(10px);
+  z-index: 1;
+  transition: transform 0.6s ease, filter 0.6s ease, opacity 0.3s;
+  opacity: 0.98;
+  transform: scale(1);
+}
+
+.profile-picture::after {
+  /* thin inner ring to make the photo edge pop */
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  z-index: 3;
+  border: 2px solid rgba(255,255,255,0.06);
+}
+
+.profile-picture img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  position: relative;
+  z-index: 4;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.65), 0 0 30px rgba(199,82,243,0.08);
+  transition: transform 0.36s ease, box-shadow 0.36s ease;
+}
+
+/* Glow background behind avatar container */
+.profile-picture-container::before {
+  content: '';
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(199,82,243,0.12), rgba(48,242,242,0.06) 40%, transparent 60%);
+  filter: blur(18px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Interaction: slightly lift and intensify glow on hover/focus */
+.profile-picture-container:hover .profile-picture::before,
+.profile-picture-container:focus-within .profile-picture::before {
+  transform: scale(1.03) rotate(6deg);
+  filter: blur(8px);
+}
+
+.profile-picture-container:hover .profile-picture img,
+.profile-picture-container:focus-within .profile-picture img {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 18px 50px rgba(0,0,0,0.7), 0 0 40px rgba(199,82,243,0.14);
 }
 
 .edit-photo-btn {
   background: #30F2F2 !important;
-  color: white !important;
-  font-weight: 500;
-  border-radius: 20px;
-  padding: 10px 24px;
+  color: #061024 !important;
+  font-weight: 600;
+  border-radius: 18px;
+  padding: 8px 18px;
   text-transform: none;
-  box-shadow: 0 0 15px #30F2F2AA;
-  transition: all 0.3s;
+  box-shadow: 0 6px 18px rgba(48,242,242,0.18);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.edit-photo-btn:hover {
-  box-shadow: 0 0 25px #30F2F2;
-  transform: scale(1.05);
-}
+.edit-photo-btn:hover { transform: translateY(-2px); }
 
-/* 📦 User Info Boxes */
+/* 📦 Info de usuario en forma de 'pills' a la derecha */
 .user-info-section {
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  flex: 1;
-  min-width: 250px;
+  gap: 12px;
+  margin-left: auto;
+  align-items: flex-end;
 }
 
 .info-box {
-  background: rgba(199, 82, 243, 0.3);
-  border: 2px solid #C752F3;
+  background: linear-gradient(180deg, rgba(7,15,38,0.7), rgba(7,15,38,0.55));
   border-radius: 12px;
-  padding: 16px 20px;
-  box-shadow: 0 0 15px #C752F3AA;
+  padding: 14px 20px;
+  min-width: 180px;
+  text-align: right;
+  border: 1.5px solid rgba(48,242,242,0.28);
+  box-shadow: 0 8px 30px rgba(199,82,243,0.12), 0 2px 8px rgba(48,242,242,0.06) inset;
+  backdrop-filter: blur(6px);
+  transition: all 0.18s ease;
+}
+
+.info-box:hover {
+  box-shadow: 0 12px 40px rgba(199,82,243,0.18), 0 4px 12px rgba(48,242,242,0.08) inset;
+  border-color: rgba(48,242,242,0.55);
+  transform: translateY(-3px);
 }
 
 .info-text {
-  color: white;
-  font-size: 1rem;
-  font-weight: 500;
+  color: #EDECF6;
+  font-size: 0.98rem;
+  font-weight: 600;
 }
 
-/* ✏️ Update Section */
+/* ✏️ Sección de actualización (formulario) */
 .update-section {
-  max-width: 600px;
-  margin: 0 auto 40px;
+  margin-top: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 40%);
+  padding: 18px 8px 30px;
+  border-radius: 12px;
 }
 
 .input-label {
   display: block;
-  color: white;
-  font-size: 0.95rem;
+  color: #dfe7ff;
+  font-size: 0.9rem;
   margin-bottom: 8px;
-  font-weight: 400;
+  margin-left: 6px;
 }
 
-/* ✨ Inputs neon cyan */
+/* ✨ Entradas estilo 'pill' con borde neon (aplica a Vuetify v-text-field) */
+.neon-input-cyan :deep(.v-field__outline),
+.neon-input-purple :deep(.v-field__outline) {
+  border-radius: 14px !important;
+  border-width: 2.5px !important;
+}
+
+/* Fondo y tamaño de control para hacer los inputs más visibles */
+.neon-input-cyan :deep(.v-field),
+.neon-input-purple :deep(.v-field) {
+  min-height: 56px !important;
+  background: rgba(255,255,255,0.01) !important;
+  border-radius: 14px !important;
+}
+
 .neon-input-cyan :deep(.v-field__outline) {
-  border-color: #30F2F2 !important;
-  border-width: 2px !important;
-}
-
-.neon-input-cyan :deep(.v-field__input) {
-  color: #30F2F2 !important;
+  border-color: rgba(48,242,242,0.9) !important;
+  background: rgba(48,242,242,0.02) !important;
 }
 
 .neon-input-cyan :deep(.v-field--focused .v-field__outline) {
-  border-color: #30F2F2 !important;
-  box-shadow: 0 0 12px #30F2F2;
+  box-shadow: 0 0 20px rgba(48,242,242,0.45);
 }
 
-/* ✨ Inputs neon purple */
 .neon-input-purple :deep(.v-field__outline) {
-  border-color: #C752F3 !important;
-  border-width: 2px !important;
-}
-
-.neon-input-purple :deep(.v-field__input) {
-  color: #C752F3 !important;
+  border-color: rgba(199,82,243,0.9) !important;
+  background: rgba(199,82,243,0.02) !important;
 }
 
 .neon-input-purple :deep(.v-field--focused .v-field__outline) {
-  border-color: #C752F3 !important;
-  box-shadow: 0 0 12px #C752F3;
+  box-shadow: 0 0 20px rgba(199,82,243,0.45);
 }
 
-/* ⚡ Confirm Button */
+/* Ajustes de texto dentro de los inputs */
+.neon-input-cyan :deep(.v-field__input),
+.neon-input-purple :deep(.v-field__input) {
+  color: #E8F9F9 !important;
+}
+
+/* Placeholder más visible */
+.neon-input-cyan :deep(.v-field__input)::placeholder,
+.neon-input-purple :deep(.v-field__input)::placeholder {
+  color: rgba(232,249,249,0.55) !important;
+}
+
+/* ⚡ Botón confirmar centrado tipo 'pill' */
 .confirm-btn {
-  background: #30F2F2 !important;
+  background: linear-gradient(90deg, #C752F3, #30F2F2) !important;
   color: white !important;
   font-weight: bold;
-  letter-spacing: 2px;
-  text-transform: uppercase;
   border-radius: 25px;
-  box-shadow: 0 0 20px #30F2F2AA;
-  transition: all 0.3s;
-  margin-top: 10px;
+  padding: 10px 28px;
+  box-shadow: 0 0 20px #C752F3AA;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  display: block;
+  margin: 16px auto 0;
 }
 
-.confirm-btn:hover {
-  box-shadow: 0 0 30px #30F2F2;
-  transform: scale(1.02);
-}
+.confirm-btn:hover { transform: translateY(-2px); }
 
-/* ℹ️ Info Message */
 .info-message {
-  color: white;
-  font-size: 0.85rem;
+  color: rgba(255,255,255,0.75);
+  font-size: 0.78rem;
   text-align: center;
-  margin-top: 20px;
-  opacity: 0.8;
+  margin-top: 16px;
+  opacity: 0.9;
 }
 
-/* 🐕 Decorative Dog */
-.dog-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 40px;
-  position: relative;
+/* 🐕 Decoración al pie */
+.dog-container { display:flex; justify-content:center; margin-top:18px }
+.dog-img {
+  width: 86px;
+  height: auto;
+  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.6));
+  transform: translateY(4px);
 }
 
-.dog-emoji {
-  font-size: 3rem;
-  filter: drop-shadow(0 0 10px #C752F3);
-}
-
-.dog-goggles {
-  font-size: 1.5rem;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 0 8px #30F2F2);
-}
-
-/* 📱 Responsive */
-@media (max-width: 768px) {
-  .profile-section {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .user-info-section {
-    width: 100%;
-    max-width: 400px;
-  }
-
-  .profile-picture {
-    width: 150px;
-    height: 150px;
-  }
+/* 📱 Responsive pequeño */
+@media (max-width: 420px) {
+  .profile-section { gap: 12px }
+  .profile-picture { width: 128px; height:128px }
+  .profile-picture::before { inset: -6px }
+  .user-info-section { align-items: flex-end }
+  .profile-container { width: 92vw }
 }
 
 </style>
